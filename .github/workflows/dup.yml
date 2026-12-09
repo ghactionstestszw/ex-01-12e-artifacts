@@ -1,0 +1,22 @@
+name: dup
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  same-job:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo one > one.txt
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dup-same-job
+          path: one.txt
+      - run: echo two > two.txt
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dup-same-job
+          path: two.txt
