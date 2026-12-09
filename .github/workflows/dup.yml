@@ -5,18 +5,32 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
-  same-job:
+  legs:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        part: [a, b]
+    steps:
+      - run: echo "${{ matrix.part }}" > part-${{ matrix.part }}.txt
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dup-legs
+          path: part-${{ matrix.part }}.txt
+
+  read:
+    needs: legs
     runs-on: ubuntu-latest
     steps:
-      - run: echo one > one.txt
-      - uses: actions/upload-artifact@v7
+      - uses: actions/download-artifact@v8
         with:
-          name: dup-same-job
-          path: one.txt
-      - run: echo two > two.txt
-      - uses: actions/upload-artifact@v7
+          name: dup-legs
+          path: one
+      - run: ls -R one
+      - uses: actions/download-artifact@v8
         with:
-          name: dup-same-job
-          path: two.txt
+          pattern: dup-*
+          path: all
+      - run: ls -R all
