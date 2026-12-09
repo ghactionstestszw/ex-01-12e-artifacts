@@ -10,6 +10,7 @@ jobs:
   report:
     runs-on: ubuntu-latest
     strategy:
+      max-parallel: 1
       matrix:
         part: [a, b]
     steps:
