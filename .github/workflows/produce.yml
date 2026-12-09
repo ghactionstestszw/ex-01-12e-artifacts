@@ -1,0 +1,57 @@
+name: produce
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        part: [a, b]
+    steps:
+      - run: |
+          mkdir -p out
+          echo "report part ${{ matrix.part }} from run $GITHUB_RUN_ID" > out/report-${{ matrix.part }}.txt
+      - uses: actions/upload-artifact@v7
+        with:
+          name: report-${{ matrix.part }}
+          path: out/
+          retention-days: 1
+
+  binary:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          printf '#!/bin/sh\necho hello from tool\n' > tool.sh
+          chmod +x tool.sh
+          tar -czf tool.tar.gz tool.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          path: tool.tar.gz
+          archive: false
+
+  verify-binary:
+    needs: binary
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: tool.tar.gz              # ⬅️ with archive: false the file name is the artifact name
+      - run: |
+          ls -l
+          tar -xzf tool.tar.gz
+          ./tool.sh                      # ⬅️ no chmod needed
+
+  merge:
+    needs: report
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/upload-artifact/merge@v7
+        with:
+          name: all-reports
+          pattern: report-*
+          separate-directories: false
