@@ -18,7 +18,7 @@ jobs:
           echo "report part ${{ matrix.part }} from run $GITHUB_RUN_ID" > out/report-${{ matrix.part }}.txt
       - uses: actions/upload-artifact@v7
         with:
-          name: report-${{ matrix.part }}
+          name: report
           path: out/
           retention-days: 1
 
